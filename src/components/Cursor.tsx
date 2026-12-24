@@ -16,6 +16,29 @@ export function Cursor() {
 
   useEffect(() => {
     if (reduced) return;
+
+    // Touch devices: crimson tap ripple matching Framer's NoirMouse.tsx
+    if (window.matchMedia('(hover: none)').matches) {
+      const onTouch = (e: TouchEvent) => {
+        const t = e.touches && e.touches[0];
+        if (!t) return;
+        const ring = document.createElement('div');
+        ring.style.cssText =
+          `position:fixed;left:${t.clientX - 32}px;top:${t.clientY - 32}px;` +
+          'width:64px;height:64px;border-radius:50%;border:1px solid #e10600;' +
+          'pointer-events:none;z-index:90;opacity:0.85;transform:scale(0.35);' +
+          'transition:transform 0.55s cubic-bezier(0.16,1,0.3,1),opacity 0.55s ease;';
+        document.body.appendChild(ring);
+        requestAnimationFrame(() => {
+          ring.style.transform = 'scale(1.65)';
+          ring.style.opacity = '0';
+        });
+        window.setTimeout(() => ring.remove(), 600);
+      };
+      window.addEventListener('touchstart', onTouch, { passive: true });
+      return () => window.removeEventListener('touchstart', onTouch);
+    }
+
     const fine = window.matchMedia('(pointer: fine)');
     if (!fine.matches) return;
 
@@ -60,9 +83,7 @@ export function Cursor() {
           translateY: '-50%',
           opacity: visible ? (hovering ? 0.55 : 0.28) : 0,
         }}
-        animate={{
-          scale: hovering ? 1.55 : 1,
-        }}
+        animate={{ scale: hovering ? 1.55 : 1 }}
         transition={{ duration: 0.22 }}
         className="fixed h-16 w-16 rounded-full bg-accent/35 blur-xl"
       />
@@ -76,9 +97,9 @@ export function Cursor() {
           opacity: visible ? 1 : 0,
         }}
         animate={{
-          width: hovering ? 44 : 26,
-          height: hovering ? 44 : 26,
-          borderColor: hovering ? 'rgba(225,6,0,0.9)' : 'rgba(245,240,232,0.45)',
+          width: hovering ? 44 : 28,
+          height: hovering ? 44 : 28,
+          borderColor: hovering ? 'rgba(225,6,0,0.92)' : 'rgba(242,240,235,0.45)',
         }}
         transition={{ duration: 0.18 }}
         className="fixed rounded-full border"
