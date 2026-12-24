@@ -5,7 +5,6 @@ import { Manifesto } from '@/components/Manifesto';
 import { About } from '@/components/About';
 import { Projects } from '@/components/Projects';
 import { FeaturedCase } from '@/components/FeaturedCase';
-import { GalleryStrip } from '@/components/GalleryStrip';
 import { Services } from '@/components/Services';
 import { StackShowcase } from '@/components/StackShowcase';
 import { Process } from '@/components/Process';
@@ -24,7 +23,6 @@ export default function HomePage() {
       <About />
       <Projects />
       <FeaturedCase />
-      <GalleryStrip />
       <Services />
       <StackShowcase />
       <Process />

@@ -33,7 +33,7 @@ export function Faq() {
               </div>
               <div className="flex items-center justify-between px-4 py-3 font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
                 <span>FIG. 10 — AFTER HOURS</span>
-                <span className="text-accent">{profile.cityLabel}, IN</span>
+                <span className="text-accent">{profile.cityLabel}</span>
               </div>
             </div>
           </div>

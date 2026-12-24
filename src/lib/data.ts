@@ -122,7 +122,7 @@ export const profile: ProfileData = {
   badge: 'OPEN TO INTERNSHIPS',
   cityLabel: 'COIMBATORE',
   timezone: 'Asia/Kolkata',
-  location: 'Coimbatore, Tamil Nadu, India',
+  location: 'Coimbatore',
   coordinates: '11.0168° N · 76.9558° E',
   degree: 'B.E. Computer Science & Technology',
   college: 'SNS College of Engineering, Coimbatore',
@@ -130,7 +130,7 @@ export const profile: ProfileData = {
   intro:
     'I build full-stack web apps and practical AI systems with Next.js, React, Node.js, and FastAPI — turning self-taught curiosity into shipped software.',
   email: 'amalkrishna1184@gmail.com',
-  phone: '+91 9629237833',
+  phone: '9629237833',
   heroImage: '/images/hero-noir.jpg',
   faqImage: '/images/safety-noir.jpg',
   photo: '/images/amal-portrait.jpg',
@@ -195,7 +195,7 @@ export const projects: ProjectItem[] = [
     ],
     image: '/images/culturasync-noir.jpg',
     visual: 'culturasync',
-    links: { github: 'https://github.com/amal1194s' },
+    links: { github: 'https://github.com/amal1194s/Culturasync-AI' },
     featured: true,
   },
   {
@@ -254,7 +254,7 @@ export const projects: ProjectItem[] = [
     ],
     image: '/images/agents-noir.jpg',
     visual: 'market-intelligence',
-    links: { github: 'https://github.com/amal1194s' },
+    links: { github: 'https://github.com/amal1194s/marketing-ai' },
     featured: false,
   },
   {
@@ -284,7 +284,7 @@ export const projects: ProjectItem[] = [
     ],
     image: '/images/rag-noir.jpg',
     visual: 'research-rag',
-    links: { github: 'https://github.com/amal1194s' },
+    links: { github: 'https://github.com/amal1194s/researchpaper-bot-RAG' },
     featured: false,
   },
   {
@@ -532,7 +532,7 @@ export const faqs: FaqItem[] = [
     index: '02',
     question: 'Are you available for remote or on-site work?',
     answer:
-      "I'm based in Coimbatore, Tamil Nadu (B.E. 2024–2028) and open to remote internships as well as on-site opportunities around Coimbatore, Chennai, or Bengaluru.",
+      "I'm based in Coimbatore (B.E. 2024–2028) and open to remote internships as well as on-site opportunities around Coimbatore, Chennai, or Bengaluru.",
   },
   {
     index: '03',
@@ -550,6 +550,6 @@ export const faqs: FaqItem[] = [
     index: '05',
     question: 'Where can I review your code or contact you directly?',
     answer:
-      'Visit github.com/amal1194s or linkedin.com/in/amal-krishnaass, call +91 9629237833, or email amalkrishna1184@gmail.com directly.',
+      'Visit github.com/amal1194s or linkedin.com/in/amal-krishnaass, call 9629237833, or email amalkrishna1184@gmail.com directly.',
   },
 ];

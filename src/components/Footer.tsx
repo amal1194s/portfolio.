@@ -145,7 +145,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-6 border-b border-line py-8 font-mono text-[11px] sm:grid-cols-4">
           <div>
             <p className="text-muted/70 uppercase">01 — Location</p>
-            <p className="mt-1.5 text-text">{profile.cityLabel}, INDIA</p>
+            <p className="mt-1.5 text-text">{profile.cityLabel}</p>
           </div>
           <div>
             <p className="text-muted/70 uppercase">02 — Education</p>
