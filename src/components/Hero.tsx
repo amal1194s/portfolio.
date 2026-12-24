@@ -43,17 +43,32 @@ export function Hero() {
       style={{ '--mx': spot.x, '--my': spot.y } as React.CSSProperties}
       className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#050505] pt-[74px] pb-8"
     >
-      {/* Full-bleed noir film still background */}
+      {/* Full-bleed animated red liquid wave background */}
       <motion.div
         style={reduced ? undefined : { scale: bgScale }}
-        className="pointer-events-none absolute inset-0"
+        animate={
+          reduced
+            ? undefined
+            : {
+                x: [-22, 22, -22],
+                y: [-14, 14, -14],
+                scale: [1.12, 1.22, 1.12],
+                rotate: [-1.8, 1.8, -1.8],
+              }
+        }
+        transition={
+          reduced
+            ? undefined
+            : { duration: 14, repeat: Infinity, ease: 'easeInOut' }
+        }
+        className="pointer-events-none absolute inset-0 will-change-transform"
         aria-hidden="true"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={profile.heroImage}
           alt=""
-          className="h-full w-full object-cover object-center opacity-70"
+          className="h-full w-full object-cover object-center opacity-80"
         />
       </motion.div>
 

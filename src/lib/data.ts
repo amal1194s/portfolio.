@@ -133,7 +133,7 @@ export const profile: ProfileData = {
   phone: '+91 9629237833',
   heroImage: '/images/hero-noir.jpg',
   faqImage: '/images/safety-noir.jpg',
-  photo: null,
+  photo: '/images/amal-portrait.jpg',
   photoAlt: 'Portrait of Amal Krishna A S',
   languages: ['English (Fluent)', 'Tamil (Native)'],
   socials: {
