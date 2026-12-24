@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { NOIR_EASE, VIEWPORT_ONCE } from '@/lib/motion';
+import { VIEWPORT_ONCE } from '@/lib/motion';
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
@@ -107,10 +107,10 @@ export function SectionHeading({
 
       <motion.h2
         style={reduced ? undefined : { y: yParallax }}
-        initial={reduced ? undefined : { opacity: 0, y: 20 }}
-        whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+        initial={reduced ? undefined : { opacity: 0, y: 28, filter: 'blur(10px)' }}
+        whileInView={reduced ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
         viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.72, ease: NOIR_EASE }}
+        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className={`mt-4 font-display text-[clamp(3rem,8vw,6.8rem)] leading-[0.88] ${
           light ? 'text-[#050505]' : 'text-text'
         }`}

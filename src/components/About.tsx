@@ -1,10 +1,23 @@
+'use client';
+
+import { useRef } from 'react';
 import Image from 'next/image';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Camera } from 'lucide-react';
 import { profile } from '@/lib/data';
 import { SectionHeading } from './ui/SectionHeading';
 import { Reveal } from './ui/Reveal';
 
 export function About() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: frameRef,
+    offset: ['start end', 'end start'],
+  });
+  const portraitScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.14, 1.02, 1.1]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [-24, 24]);
+
   return (
     <section id="about" className="scroll-mt-14 border-b border-line bg-bg py-28 sm:py-36">
       <div className="noir-container">
@@ -14,7 +27,7 @@ export function About() {
         </div>
 
         <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-          {/* Rotated vertical label + cinema portrait frame */}
+          {/* Rotated vertical label + cinema portrait frame with parallax */}
           <div className="flex gap-5 lg:col-span-5">
             <div className="hidden items-start pt-2 sm:flex">
               <span className="writing-vertical font-mono text-[10px] tracking-[0.22em] text-muted uppercase">
@@ -23,42 +36,33 @@ export function About() {
             </div>
 
             <Reveal shutter className="flex-1">
-              <div className="relative aspect-[4/5] w-full overflow-hidden border border-line bg-surface">
+              <div
+                ref={frameRef}
+                className="group relative aspect-[4/5] w-full overflow-hidden border border-line bg-surface"
+              >
                 {profile.photo ? (
-                  <Image
-                    src={profile.photo}
-                    alt={profile.photoAlt}
-                    fill
-                    className="object-cover grayscale contrast-110 transition duration-700 hover:grayscale-0"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                  />
+                  <motion.div
+                    style={reduced ? undefined : { scale: portraitScale, y: portraitY }}
+                    className="relative h-full w-full will-change-transform"
+                  >
+                    <Image
+                      src={profile.photo}
+                      alt={profile.photoAlt}
+                      fill
+                      className="object-cover object-top grayscale contrast-110 transition duration-700 group-hover:grayscale-0"
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                    />
+                  </motion.div>
                 ) : (
                   <div className="relative flex h-full w-full flex-col justify-between p-6 text-center">
-                    <div className="flex w-full items-center justify-between font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
-                      <span>FIG. 01</span>
-                      <span className="text-accent">PORTRAIT SLOT</span>
-                    </div>
-
-                    <div className="my-auto flex flex-col items-center gap-4">
-                      <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-line bg-bg">
-                        <Camera className="h-7 w-7 text-muted" strokeWidth={1.3} />
-                        <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full bg-accent" />
-                      </div>
-                      <p className="font-display text-3xl text-text">Portrait Pending</p>
-                      <p className="max-w-xs font-mono text-[10px] leading-relaxed tracking-[0.1em] text-muted uppercase">
-                        Send your photo anytime — wired straight to{' '}
-                        <code className="text-text">profile.photo</code>
-                      </p>
-                    </div>
-
-                    <div className="flex w-full items-center justify-between border-t border-line pt-3 font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
-                      <span>{profile.fullName}</span>
-                      <span>{profile.period}</span>
-                    </div>
+                    <Camera className="mx-auto my-auto h-8 w-8 text-muted" />
                   </div>
                 )}
                 <div className="hero-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
               </div>
+              <p className="mt-3 font-mono text-[10px] tracking-[0.16em] text-muted uppercase">
+                FIG. 01 — {profile.fullName}, {profile.cityLabel}
+              </p>
             </Reveal>
           </div>
 
@@ -68,7 +72,7 @@ export function About() {
 
             <div className="mt-10 space-y-6">
               {profile.aboutParagraphs.map((paragraph, idx) => (
-                <Reveal key={idx} delay={idx * 0.07}>
+                <Reveal key={idx} delay={idx * 0.08}>
                   <p className="max-w-2xl text-base leading-[1.78] text-muted sm:text-[18px]">
                     {paragraph}
                   </p>
@@ -76,7 +80,7 @@ export function About() {
               ))}
             </div>
 
-            <Reveal delay={0.18}>
+            <Reveal delay={0.2}>
               <div className="mt-12 grid grid-cols-1 gap-6 border-t border-line pt-8 sm:grid-cols-3">
                 <div>
                   <p className="font-mono text-[10px] tracking-[0.16em] text-accent uppercase">
