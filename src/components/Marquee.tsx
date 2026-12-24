@@ -8,11 +8,10 @@ export function Marquee() {
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 42,
-    stiffness: 260,
-    mass: 0.4,
+    damping: 50,
+    stiffness: 300,
   });
-  const skewX = useTransform(smoothVelocity, [-1800, 0, 1800], [-7, 0, 7]);
+  const skewX = useTransform(smoothVelocity, [-3000, 0, 3000], [10, 0, -10], { clamp: true });
   const xParallax1 = useTransform(smoothVelocity, [-1800, 1800], [-18, 18]);
   const xParallax2 = useTransform(smoothVelocity, [-1800, 1800], [18, -18]);
 

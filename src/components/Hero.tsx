@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { profile, siteMeta } from '@/lib/data';
 import { useLiveClock } from '@/hooks/useLiveClock';
@@ -35,7 +35,9 @@ export function Hero() {
   });
   const titleY = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const titleScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
-  const titleOpacity = useTransform(scrollYProgress, [0, 0.82], [1, 0.1]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
+  const titleBlurVal = useTransform(scrollYProgress, [0, 1], [0, 6]);
+  const titleFilter = useMotionTemplate`blur(${titleBlurVal}px)`;
   const bgParallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
 
   const onMouseMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -124,9 +126,9 @@ export function Hero() {
           </span>
         </motion.div>
 
-        {/* Center Monumental Title with continuous gentle 5s float + gradient shimmer */}
+        {/* Center Monumental Title with continuous gentle 5s float + gradient shimmer + blur-on-scroll */}
         <motion.div
-          style={reduced ? undefined : { y: titleY, scale: titleScale, opacity: titleOpacity }}
+          style={reduced ? undefined : { y: titleY, scale: titleScale, opacity: titleOpacity, filter: titleFilter }}
           className="my-auto py-8 text-center sm:py-12 will-change-transform"
         >
           <motion.div

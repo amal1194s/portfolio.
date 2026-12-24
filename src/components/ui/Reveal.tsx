@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { VIEWPORT_ONCE } from '@/lib/motion';
 
-const CINEMA_EASE = [0.16, 1, 0.3, 1] as const;
+// Exact Framer NoirOverrides EASE
+const EASE_NOIR = [0.76, 0, 0.24, 1] as const;
 
 interface RevealProps {
   children: React.ReactNode;
@@ -20,12 +21,13 @@ export function Reveal({ children, className = '', delay = 0, shutter = false }:
   }
 
   if (shutter) {
+    // Matches Framer's withClipReveal: bottom->top wipe + slow 1.6s zoom-out (1.25 -> 1)
     return (
       <motion.div
-        initial={{ clipPath: 'inset(0 0 100% 0)', scale: 1.06, opacity: 0.4 }}
-        whileInView={{ clipPath: 'inset(0 0 0% 0)', scale: 1, opacity: 1 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.95, delay, ease: CINEMA_EASE }}
+        initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.25 }}
+        whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 1.6, delay, ease: EASE_NOIR }}
         className={className}
       >
         {children}
@@ -35,10 +37,10 @@ export function Reveal({ children, className = '', delay = 0, shutter = false }:
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 32, filter: 'blur(8px)' }}
+      initial={{ opacity: 0, y: 36, filter: 'blur(8px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={VIEWPORT_ONCE}
-      transition={{ duration: 0.85, delay, ease: CINEMA_EASE }}
+      transition={{ duration: 0.9, delay, ease: EASE_NOIR }}
       className={className}
     >
       {children}

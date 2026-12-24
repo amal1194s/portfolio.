@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { VIEWPORT_ONCE } from '@/lib/motion';
 
-const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+// Exact glyph set & easing from Framer NoirOverrides.tsx
+const GLYPHS = '!<>-_\\/[]{}—=+*^?#01';
+const EASE_NOIR = [0.76, 0, 0.24, 1] as const;
 
 function DecodeLabel({ text, light }: { text: string; light?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -14,47 +16,38 @@ function DecodeLabel({ text, light }: { text: string; light?: boolean }) {
   const ranRef = useRef(false);
 
   useEffect(() => {
-    if (!inView || reduced || ranRef.current) {
-      return;
-    }
+    if (!inView || reduced || ranRef.current) return;
     ranRef.current = true;
 
-    const duration = 520;
-    const start = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const progress = Math.min((now - start) / duration, 1);
-      if (progress >= 1) {
+    const frames = 20;
+    let frame = 0;
+    const id = window.setInterval(() => {
+      frame++;
+      const reveal = Math.floor((text.length * frame) / frames);
+      setDisplay(
+        text
+          .split('')
+          .map((c, j) =>
+            j < reveal || c === ' ' || c === '/' || c === '—'
+              ? c
+              : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+          )
+          .join('')
+      );
+      if (frame >= frames) {
+        window.clearInterval(id);
         setDisplay(text);
-        return;
       }
-      const resolved = Math.floor(progress * text.length);
-      let next = '';
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (ch === ' ' || ch === '/' || ch === '—' || ch === '·' || ch === '(' || ch === ')') {
-          next += ch;
-        } else if (i < resolved) {
-          next += ch;
-        } else {
-          next += SCRAMBLE_CHARS[(i * 7 + Math.floor(now / 40)) % SCRAMBLE_CHARS.length];
-        }
-      }
-      setDisplay(next);
-      raf = requestAnimationFrame(tick);
-    };
+    }, 32);
 
-    raf = requestAnimationFrame(tick);
-    // Hard safety net so text NEVER freezes mid-scramble on fast scrolls
-    const doneTimer = window.setTimeout(() => {
-      cancelAnimationFrame(raf);
+    const safety = window.setTimeout(() => {
+      window.clearInterval(id);
       setDisplay(text);
-    }, duration + 80);
+    }, 760);
 
     return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(doneTimer);
+      window.clearInterval(id);
+      window.clearTimeout(safety);
       setDisplay(text);
     };
   }, [inView, reduced, text]);
@@ -79,6 +72,7 @@ interface SectionHeadingProps {
   tail?: string;
   tone?: 'dark' | 'light';
   accentRed?: boolean;
+  typewriter?: boolean;
   className?: string;
 }
 
@@ -92,8 +86,46 @@ export function SectionHeading({
   className = '',
 }: SectionHeadingProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(containerRef, { once: true, amount: 0.2 });
   const reduced = useReducedMotion();
   const light = tone === 'light';
+  const [typedCount, setTypedCount] = useState(999);
+  const [showCaret, setShowCaret] = useState(false);
+  const typedOnce = useRef(false);
+
+  const fullText = [lead, accent, tail].filter(Boolean).join(' ');
+
+  useEffect(() => {
+    if (!inView || reduced || typedOnce.current) return;
+    typedOnce.current = true;
+    setTypedCount(0);
+    setShowCaret(true);
+
+    let ci = 0;
+    let timer: number;
+    const step = () => {
+      ci++;
+      setTypedCount(ci);
+      if (ci >= fullText.length) {
+        timer = window.setTimeout(() => setShowCaret(false), 1800);
+        return;
+      }
+      timer = window.setTimeout(step, 34 + Math.random() * 28);
+    };
+    timer = window.setTimeout(step, 120);
+
+    // Guarantee full reveal never gets stuck
+    const safety = window.setTimeout(() => {
+      window.clearTimeout(timer);
+      setTypedCount(fullText.length);
+      setShowCaret(false);
+    }, 2800);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(safety);
+    };
+  }, [inView, reduced, fullText.length]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -101,22 +133,41 @@ export function SectionHeading({
   });
   const yParallax = useTransform(scrollYProgress, [0, 1], [14, -14]);
 
+  // Slice visible segments while preserving exact Anton + Instrument Serif italic styling
+  const leadEnd = lead.length;
+  const accentStart = accent ? leadEnd + 1 : leadEnd;
+  const accentEnd = accent ? accentStart + accent.length : leadEnd;
+  const tailStart = tail ? accentEnd + 1 : accentEnd;
+
+  const visLead = lead.slice(0, Math.min(typedCount, leadEnd));
+  const visAccent =
+    accent && typedCount > accentStart ? accent.slice(0, Math.min(typedCount - accentStart, accent.length)) : '';
+  const visTail =
+    tail && typedCount > tailStart ? tail.slice(0, Math.min(typedCount - tailStart, tail.length)) : '';
+
+  const caretEl = showCaret && !reduced && (
+    <span
+      className="nc-caret ml-1 inline-block h-[0.82em] w-[0.07em] bg-accent align-[-0.06em]"
+      aria-hidden="true"
+    />
+  );
+
   return (
     <div ref={containerRef} className={className}>
       <DecodeLabel text={label} light={light} />
 
       <motion.h2
         style={reduced ? undefined : { y: yParallax }}
-        initial={reduced ? undefined : { opacity: 0, y: 28, filter: 'blur(10px)' }}
-        whileInView={reduced ? undefined : { opacity: 1, y: 0, filter: 'blur(0px)' }}
+        initial={reduced ? undefined : { opacity: 0, y: 26 }}
+        whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
         viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        className={`mt-4 font-display text-[clamp(3rem,8vw,6.8rem)] leading-[0.88] ${
+        transition={{ duration: 0.85, ease: EASE_NOIR }}
+        className={`mt-4 min-h-[1em] font-display text-[clamp(3rem,8vw,6.8rem)] leading-[0.88] ${
           light ? 'text-[#050505]' : 'text-text'
         }`}
       >
-        <span>{lead}</span>
-        {accent && (
+        <span>{reduced ? lead : visLead}</span>
+        {accent && (reduced || visAccent) && (
           <>
             {' '}
             <span
@@ -124,11 +175,12 @@ export function SectionHeading({
                 accentRed ? 'text-accent' : light ? 'text-[#050505]' : 'text-text'
               }`}
             >
-              {accent}
+              {reduced ? accent : visAccent}
             </span>
           </>
         )}
-        {tail && <span> {tail}</span>}
+        {tail && (reduced || visTail) && <span> {reduced ? tail : visTail}</span>}
+        {caretEl}
       </motion.h2>
     </div>
   );

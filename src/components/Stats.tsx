@@ -15,14 +15,14 @@ function AnimatedNumber({ value, suffix }: { value: number; suffix: string }) {
     if (!inView || reduced || ranRef.current) return;
     ranRef.current = true;
 
-    const duration = 900;
+    const duration = 1600;
     const startVal = value > 1000 ? value - 24 : 0;
     const start = performance.now();
     let raf = 0;
 
     const tick = (now: number) => {
       const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - Math.pow(1 - t, 4);
       if (t >= 1) {
         setCurrent(value);
         return;
