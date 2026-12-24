@@ -21,26 +21,28 @@ export function Reveal({ children, className = '', delay = 0, shutter = false }:
   }
 
   if (shutter) {
-    // Matches Framer's withClipReveal: bottom->top wipe + slow 1.6s zoom-out (1.25 -> 1)
+    // Bottom->top wipe + slow 1.6s zoom-out (1.25 -> 1); amount: "some" guarantees it never stays hidden
     return (
-      <motion.div
-        initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.25 }}
-        whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 1.6, delay, ease: EASE_NOIR }}
-        className={className}
-      >
-        {children}
-      </motion.div>
+      <div className={`overflow-hidden ${className}`}>
+        <motion.div
+          initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.18 }}
+          whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 1.35, delay, ease: EASE_NOIR }}
+          className="h-full w-full"
+        >
+          {children}
+        </motion.div>
+      </div>
     );
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 36, filter: 'blur(8px)' }}
+      initial={{ opacity: 0, y: 28, filter: 'blur(6px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={VIEWPORT_ONCE}
-      transition={{ duration: 0.9, delay, ease: EASE_NOIR }}
+      transition={{ duration: 0.8, delay, ease: EASE_NOIR }}
       className={className}
     >
       {children}

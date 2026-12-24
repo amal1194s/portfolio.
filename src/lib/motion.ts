@@ -1,8 +1,9 @@
 export const NOIR_EASE = [0.22, 1, 0.36, 1] as const;
 
+// `amount: "some"` prevents tall sections (like About portrait) from EVER staying stuck invisible
 export const VIEWPORT_ONCE = {
   once: true,
-  margin: '-80px 0px -80px 0px',
+  amount: 'some',
 } as const;
 
 export const fadeUp = {
