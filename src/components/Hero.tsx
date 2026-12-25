@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { profile, siteMeta } from '@/lib/data';
-import { useLiveClock } from '@/hooks/useLiveClock';
 
 const NoirWebGLHero = dynamic(() => import('./NoirWebGLHero'), {
   ssr: false,
@@ -17,7 +16,6 @@ const MIRROR_EASE = [0.45, 0, 0.55, 1] as const;
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
-  const clock = useLiveClock(profile.timezone);
   const [spot, setSpot] = useState({ x: '50%', y: '48%' });
 
   // Live mouse parallax (matches Framer's withMouseParallax)
@@ -100,31 +98,9 @@ export function Hero() {
         aria-hidden="true"
       />
 
-      {/* Exact Framer Noir Cover vertical flex: Top Row / Left-Aligned Monumental Title / Bottom Row */}
-      <div className="noir-container relative z-10 flex flex-1 flex-col justify-between">
-        {/* Top Row */}
-        <motion.div
-          initial={reduced ? undefined : { opacity: 0, y: -20 }}
-          animate={reduced ? undefined : { opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.12, ease: CINEMA_EASE }}
-          className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 py-4 font-mono text-[11px] tracking-[0.16em] uppercase"
-        >
-          <span className="text-text/80">{profile.eyebrow}</span>
-          <span className="text-text tabular-nums">
-            {profile.cityLabel} — <span className="text-accent">{clock}</span>
-          </span>
-          <span className="hidden items-center gap-2 text-text sm:inline-flex">
-            <motion.span
-              animate={reduced ? undefined : { opacity: [1, 0.2, 1] }}
-              transition={reduced ? undefined : { duration: 1, repeat: Infinity, ease: MIRROR_EASE }}
-              className="h-1.5 w-1.5 rounded-full bg-accent"
-              aria-hidden="true"
-            />
-            REC — LIVE SIGNAL
-          </span>
-        </motion.div>
-
-        {/* Left-Aligned Monumental Title Block (exact Framer Cover composition) */}
+      {/* Exact Framer Noir Cover vertical flex: Left-Aligned Monumental Title / Bottom Row */}
+      <div className="noir-container relative z-10 flex flex-1 flex-col justify-end">
+        {/* Left-Aligned Monumental Title Block */}
         <motion.div
           style={
             reduced
