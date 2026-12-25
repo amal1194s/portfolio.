@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { VIEWPORT_ONCE } from '@/lib/motion';
 
 // Exact glyph set & easing from Framer NoirOverrides.tsx
 const GLYPHS = '!<>-_\\/[]{}—=+*^?#01';
@@ -86,9 +85,10 @@ export function SectionHeading({
   className = '',
 }: SectionHeadingProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(containerRef, { once: true, amount: 0.2 });
+  const inView = useInView(containerRef, { once: true, margin: '100px 0px 100px 0px' });
   const reduced = useReducedMotion();
   const light = tone === 'light';
+  const [shown, setShown] = useState(false);
   const [typedCount, setTypedCount] = useState(999);
   const [showCaret, setShowCaret] = useState(false);
   const typedOnce = useRef(false);
@@ -96,7 +96,29 @@ export function SectionHeading({
   const fullText = [lead, accent, tail].filter(Boolean).join(' ');
 
   useEffect(() => {
-    if (!inView || reduced || typedOnce.current) return;
+    const el = containerRef.current;
+    if (!el) return;
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      if (r.top < (window.innerHeight || 800) * 1.05 && r.bottom > -100) {
+        setShown(true);
+        return true;
+      }
+      return false;
+    };
+    if (check() || inView) {
+      setShown(true);
+      return;
+    }
+    const onScroll = () => {
+      if (check()) window.removeEventListener('scroll', onScroll);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [inView]);
+
+  useEffect(() => {
+    if (!shown || reduced || typedOnce.current) return;
     typedOnce.current = true;
     setTypedCount(0);
     setShowCaret(true);
@@ -125,7 +147,7 @@ export function SectionHeading({
       window.clearTimeout(timer);
       window.clearTimeout(safety);
     };
-  }, [inView, reduced, fullText.length]);
+  }, [shown, reduced, fullText.length]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -158,9 +180,8 @@ export function SectionHeading({
 
       <motion.h2
         style={reduced ? undefined : { y: yParallax }}
-        initial={reduced ? undefined : { opacity: 0, y: 26 }}
-        whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
+        initial={reduced ? undefined : { opacity: 0, y: 24 }}
+        animate={reduced ? undefined : shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
         transition={{ duration: 0.85, ease: EASE_NOIR }}
         className={`mt-4 min-h-[1em] font-display text-[clamp(3rem,8vw,6.8rem)] leading-[0.88] ${
           light ? 'text-[#050505]' : 'text-text'

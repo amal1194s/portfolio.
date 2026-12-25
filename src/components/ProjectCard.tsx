@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { ProjectItem } from '@/lib/data';
-import { NOIR_EASE, VIEWPORT_ONCE } from '@/lib/motion';
+import { NOIR_EASE } from '@/lib/motion';
 
 interface ProjectCardProps {
   project: ProjectItem;
@@ -15,9 +15,31 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, index, tone = 'light' }: ProjectCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const [hovered, setHovered] = useState(false);
+  const [shown, setShown] = useState(false);
   const light = tone === 'light';
+
+  useEffect(() => {
+    if (reduced) { setShown(true); return; }
+    const el = articleRef.current;
+    if (!el) return;
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      if (r.top < (window.innerHeight || 800) * 1.1 && r.bottom > -100) {
+        setShown(true);
+        return true;
+      }
+      return false;
+    };
+    if (check()) return;
+    const onScroll = () => {
+      if (check()) window.removeEventListener('scroll', onScroll);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [reduced]);
 
   const mx = useMotionValue(50);
   const my = useMotionValue(50);
@@ -48,9 +70,9 @@ export function ProjectCard({ project, index, tone = 'light' }: ProjectCardProps
 
   return (
     <motion.article
-      initial={reduced ? undefined : { opacity: 0, y: 36 }}
-      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-      viewport={VIEWPORT_ONCE}
+      ref={articleRef}
+      initial={reduced ? undefined : { opacity: 0, y: 32 }}
+      animate={reduced ? undefined : shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
       transition={{ duration: 0.78, delay: (index % 2) * 0.09, ease: NOIR_EASE }}
       className={project.featured ? 'lg:col-span-6' : 'lg:col-span-4'}
       style={{ perspective: 1200 }}
@@ -83,8 +105,7 @@ export function ProjectCard({ project, index, tone = 'light' }: ProjectCardProps
           {/* Shutter-reveal photograph frame */}
           <motion.div
             initial={reduced ? undefined : { clipPath: 'inset(0 0 100% 0)' }}
-            whileInView={reduced ? undefined : { clipPath: 'inset(0 0 0% 0)' }}
-            viewport={VIEWPORT_ONCE}
+            animate={reduced ? undefined : shown ? { clipPath: 'inset(0 0 0% 0)' } : { clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.92, ease: NOIR_EASE }}
             className={`relative w-full overflow-hidden border-b border-black/15 bg-[#050505] ${
               project.featured ? 'aspect-[16/10]' : 'aspect-[4/3]'

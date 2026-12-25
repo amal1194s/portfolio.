@@ -1,9 +1,9 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { VIEWPORT_ONCE } from '@/lib/motion';
 
-// Exact Framer NoirOverrides EASE
+// Exact Framer NoirOverrides easing
 const EASE_NOIR = [0.76, 0, 0.24, 1] as const;
 
 interface RevealProps {
@@ -14,21 +14,73 @@ interface RevealProps {
 }
 
 export function Reveal({ children, className = '', delay = 0, shutter = false }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (reduced) {
+      setShown(true);
+      return;
+    }
+    const el = ref.current;
+    if (!el) return;
+
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      if (r.top < vh * 1.05 && r.bottom > -100) {
+        setShown(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (check()) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) || check()) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '120px 0px 120px 0px', threshold: 0 }
+    );
+    io.observe(el);
+
+    const onScroll = () => {
+      if (check()) {
+        io.disconnect();
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [reduced]);
 
   if (reduced) {
     return <div className={className}>{children}</div>;
   }
 
   if (shutter) {
-    // Bottom->top wipe + slow 1.6s zoom-out (1.25 -> 1); amount: "some" guarantees it never stays hidden
+    // Observe UNCLIPPED outer div so tall portrait frames NEVER stay hidden at inset(100%)
     return (
-      <div className={`overflow-hidden ${className}`}>
+      <div ref={ref} className={`overflow-hidden ${className}`}>
         <motion.div
-          initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.18 }}
-          whileInView={{ clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }}
-          viewport={VIEWPORT_ONCE}
-          transition={{ duration: 1.35, delay, ease: EASE_NOIR }}
+          initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.15 }}
+          animate={
+            shown
+              ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }
+              : { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.15 }
+          }
+          transition={{ duration: 1.25, delay, ease: EASE_NOIR }}
           className="h-full w-full"
         >
           {children}
@@ -38,14 +90,18 @@ export function Reveal({ children, className = '', delay = 0, shutter = false }:
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 28, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={VIEWPORT_ONCE}
-      transition={{ duration: 0.8, delay, ease: EASE_NOIR }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <div ref={ref} className={className}>
+      <motion.div
+        initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
+        animate={
+          shown
+            ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+            : { opacity: 0, y: 24, filter: 'blur(6px)' }
+        }
+        transition={{ duration: 0.78, delay, ease: EASE_NOIR }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
