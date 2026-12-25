@@ -157,7 +157,7 @@ export const navLinks = [
   { index: '05', label: 'Contact', href: '/#contact' },
 ];
 
-export const marqueeRowOne = ['FULL-STACK', 'NEXT.JS', 'REACT', 'NODE.JS', 'FASTAPI', 'PYTHON'];
+export const marqueeRowOne = ['FULL-STACK', 'MERN STACK', 'NEXT.JS', 'REACT', 'NODE.JS', 'FASTAPI', 'PYTHON'];
 export const marqueeRowTwo = ['AI AGENTS', 'RAG PIPELINES', 'CHROMADB', 'SQLITE', 'VITEST', 'WHISPER'];
 
 export const stats: StatItem[] = [
@@ -366,8 +366,8 @@ export const serviceRows: ServiceRow[] = [
   {
     index: '01',
     title: 'FULL-STACK WEB APPS',
-    summary: 'Responsive dashboards, landing pages, and complete product workflows built with Next.js, React, and Tailwind CSS.',
-    tags: ['NEXT.JS', 'REACT', 'TAILWIND'],
+    summary: 'Responsive dashboards, landing pages, and complete MERN / Next.js product workflows built with React, Node.js, Express, MongoDB, and Tailwind CSS.',
+    tags: ['MERN STACK', 'NEXT.JS', 'REACT'],
   },
   {
     index: '02',
@@ -396,10 +396,12 @@ export const serviceRows: ServiceRow[] = [
 ];
 
 export const stackShowcase = [
+  'MERN STACK',
   'NEXT.JS',
   'FASTAPI',
   'REACT',
   'NODE.JS',
+  'MONGODB',
   'PYTHON',
   'LANGCHAIN',
   'CHROMADB',

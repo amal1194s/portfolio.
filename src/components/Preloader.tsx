@@ -35,9 +35,9 @@ export function Preloader() {
     let raf = 0;
 
     const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
+      const p = Math.max(0, Math.min((now - start) / duration, 1));
       setCount(Math.round(p * 100));
-      setWordIdx(Math.min(WORDS.length - 1, Math.floor(p * WORDS.length)));
+      setWordIdx(Math.max(0, Math.min(WORDS.length - 1, Math.floor(p * WORDS.length))));
       if (p < 1) {
         raf = requestAnimationFrame(tick);
       } else {
@@ -54,7 +54,7 @@ export function Preloader() {
     };
   }, [reduced]);
 
-  const current = WORDS[wordIdx];
+  const current = WORDS[Math.max(0, Math.min(WORDS.length - 1, wordIdx))] ?? WORDS[0];
 
   return (
     <AnimatePresence>
